@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CO-PO Attainment Calculator — NAAC</title>
+<style>
+:root{
+  --primary:#1e3a5f;--primary-light:#2d5a8e;--accent:#e67e22;--accent-light:#f39c12;
+  --bg:#f0f2f8;--card:#fff;--border:#dde1ea;--text:#1a1d2e;--muted:#6b7280;
+  --success:#16a34a;--success-bg:#dcfce7;--success-border:#86efac;
+  --warn:#b45309;--warn-bg:#fef3c7;--warn-border:#fcd34d;
+  --danger:#dc2626;--danger-bg:#fee2e2;--danger-border:#fca5a5;
+  --info:#1d4ed8;--info-bg:#dbeafe;--info-border:#93c5fd;
+  --r:8px;--rl:12px;--sh:0 1px 3px rgba(0,0,0,.07),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.6}
+/* ---- Header / Nav ---- */
+.hdr{background:var(--primary);color:#fff;padding:14px 24px;display:flex;align-items:center;gap:14px}
+.hdr-logo{width:38px;height:38px;background:var(--accent);border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;flex-shrink:0}
+.hdr h1{font-size:17px;font-weight:600;letter-spacing:-.3px}
+.hdr p{font-size:11px;opacity:.65;margin-top:1px}
+.nav{display:flex;background:var(--primary);border-top:1px solid rgba(255,255,255,.08);overflow-x:auto}
+.ntab{padding:11px 18px;color:rgba(255,255,255,.55);cursor:pointer;font-size:12.5px;font-weight:500;white-space:nowrap;border-bottom:2px solid transparent;transition:all .2s;display:flex;align-items:center;gap:7px}
+.ntab:hover{color:rgba(255,255,255,.88)}
+.ntab.active{color:#fff;border-bottom-color:var(--accent)}
+.ntab .sn{width:19px;height:19px;border-radius:50%;background:rgba(255,255,255,.13);display:flex;align-items:center;justify-content:center;font-size:10px}
+.ntab.active .sn{background:var(--accent)}
+/* ---- Layout ---- */
+.main{padding:22px;max-width:1180px;margin:0 auto}
+.pg{display:none}.pg.active{display:block}
+.sec-ttl{font-size:15px;font-weight:700;color:var(--primary);margin-bottom:3px}
+.sec-dsc{font-size:12.5px;color:var(--muted);margin-bottom:18px}
+/* ---- Cards ---- */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--rl);padding:18px 20px;margin-bottom:14px;box-shadow:var(--sh)}
+.ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.ct{font-size:13.5px;font-weight:600;color:var(--primary)}
+/* ---- Buttons ---- */
+.btn{padding:7px 15px;border-radius:var(--r);border:none;cursor:pointer;font-size:12.5px;font-weight:500;display:inline-flex;align-items:center;gap:5px;transition:all .15s;white-space:nowrap}
+.bp{background:var(--primary);color:#fff}.bp:hover{background:var(--primary-light)}
+.ba{background:var(--accent);color:#fff}.ba:hover{background:var(--accent-light)}
+.bo{background:transparent;border:1px solid var(--border);color:var(--text)}.bo:hover{background:var(--bg)}
+.bd{background:var(--danger-bg);color:var(--danger);border:1px solid var(--danger-border)}.bd:hover{background:#fecaca}
+.bs{background:var(--success-bg);color:var(--success);border:1px solid var(--success-border)}
+.bi{background:var(--info-bg);color:var(--info);border:1px solid var(--info-border)}
+.sm{padding:4px 10px;font-size:11.5px}.xs{padding:2px 7px;font-size:11px}
+/* ---- Forms ---- */
+.frow{display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.fg{display:flex;flex-direction:column;gap:3px;flex:1;min-width:140px}
+.fg label{font-size:11.5px;font-weight:600;color:var(--muted)}
+.fc{padding:7px 11px;border:1px solid var(--border);border-radius:var(--r);font-size:13px;background:var(--card);color:var(--text);outline:none;width:100%}
+.fc:focus{border-color:var(--primary-light)}
+/* ---- Tables ---- */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{background:#f4f6fb;font-weight:600;color:var(--primary);padding:8px 11px;text-align:left;border-bottom:2px solid var(--border);white-space:nowrap}
+td{padding:7px 11px;border-bottom:1px solid #f0f2f8;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:#f8faff}
+/* ---- Badges / Pills ---- */
+.badge{display:inline-flex;align-items:center;justify-content:center;padding:2px 10px;border-radius:99px;font-size:11.5px;font-weight:700;min-width:34px}
+.b0{background:#f3f4f6;color:#6b7280}.b1{background:var(--danger-bg);color:var(--danger)}
+.b2{background:var(--warn-bg);color:var(--warn)}.b3{background:var(--success-bg);color:var(--success)}
+.batt{background:var(--success-bg);color:var(--success)}.bna{background:var(--danger-bg);color:var(--danger)}
+.pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600;gap:3px}
+.pq{background:#fef3c7;color:#92400e}.pco{background:var(--info-bg);color:var(--info)}.ptype{background:#e0e7ff;color:#3730a3}
+.tag{font-size:11px;background:#e0e7ff;color:#3730a3;border-radius:4px;padding:2px 6px;font-weight:600}
+/* ---- Alerts ---- */
+.al{padding:11px 15px;border-radius:var(--r);margin-bottom:14px;font-size:12.5px;display:flex;align-items:flex-start;gap:8px}
+.ali{background:var(--info-bg);color:var(--info);border:1px solid var(--info-border)}
+.als{background:var(--success-bg);color:var(--success);border:1px solid var(--success-border)}
+.alw{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-border)}
+.ald{background:var(--danger-bg);color:var(--danger);border:1px solid var(--danger-border)}
+/* ---- Misc ---- */
+.prog-bar{height:7px;border-radius:4px;background:#e5e7eb;overflow:hidden}
+.prog-fill{height:100%;border-radius:4px;transition:width .5s ease}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:18px}
+.mc{background:var(--card);border:1px solid var(--border);border-radius:var(--rl);padding:16px 18px;box-shadow:var(--sh)}
+.ml{font-size:11.5px;color:var(--muted);font-weight:600;margin-bottom:4px}
+.mv{font-size:26px;font-weight:700;color:var(--primary)}
+.ms{font-size:11.5px;color:var(--muted);margin-top:2px}
+.empty{text-align:center;padding:28px 20px;color:var(--muted)}
+.empty .ei{font-size:34px;margin-bottom:8px}
+.corr-sel{width:50px;padding:3px 5px;border:1px solid var(--border);border-radius:4px;font-size:12px;text-align:center;background:var(--card);cursor:pointer}
+.c0{background:#f9fafb;color:#9ca3af}.c1{background:#fef3c7;color:#92400e}.c2{background:var(--info-bg);color:#1e40af}.c3{background:var(--success-bg);color:#166534}
+.co-chip{display:inline-flex;align-items:center;background:var(--info-bg);color:var(--info);padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:500;margin:2px}
+.srow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
+.srow:last-child{border-bottom:none}
+.srow label{flex:1;font-size:13px}
+/* ===== STEP 3 SPECIFIC ===== */
+.assess-wrap{border:1px solid var(--border);border-radius:var(--rl);overflow:hidden;margin-bottom:20px;box-shadow:var(--sh)}
+.assess-hdr{background:linear-gradient(135deg,#1a3356,#2a5280);color:#fff;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.assess-hdr-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+/* Step tracker */
+.step-track{display:flex;background:#fff;border-bottom:1px solid var(--border)}
+.st{flex:1;padding:11px 8px;text-align:center;cursor:pointer;border-bottom:3px solid transparent;transition:all .15s;position:relative}
+.st-num{width:24px;height:24px;border-radius:50%;background:#e5e7eb;color:#6b7280;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;margin-bottom:3px}
+.st-lbl{font-size:10.5px;font-weight:600;color:var(--muted);line-height:1.3;display:block}
+.st.pend{opacity:.45;cursor:not-allowed}
+.st.done .st-num{background:var(--success);color:#fff}
+.st.done .st-lbl{color:var(--success)}
+.st.done{background:#f0fdf4}
+.st.act{border-bottom-color:var(--primary)}
+.st.act .st-num{background:var(--primary);color:#fff}
+.st.act .st-lbl{color:var(--primary)}
+/* Step body */
+.sbody{padding:22px}
+/* Upload zone */
+.upzone{border:2px dashed #c8d3e8;border-radius:var(--rl);padding:28px 20px;text-align:center;cursor:pointer;transition:all .2s;background:#f8faff;user-select:none}
+.upzone:hover,.upzone.drag{border-color:var(--primary-light);background:#eff6ff}
+.upzone .uico{font-size:42px;margin-bottom:10px;display:block}
+.upzone strong{display:block;font-size:14px;margin-bottom:4px}
+.upzone small{color:var(--muted);font-size:12px}
+/* AI loading */
+.ai-loading{background:linear-gradient(135deg,#ede9fe,#dbeafe);border:1px solid #a5b4fc;border-radius:var(--rl);padding:20px;text-align:center;margin-top:14px}
+.ai-loading .spinner{width:36px;height:36px;border:3px solid #a5b4fc;border-top-color:#4f46e5;border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ai-badge{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;font-size:10px;padding:2px 8px;border-radius:99px;font-weight:700;letter-spacing:.05em}
+.ai-conf-high{color:var(--success);font-size:11px;font-weight:600}
+.ai-conf-med{color:var(--warn);font-size:11px;font-weight:600}
+.ai-conf-low{color:var(--danger);font-size:11px;font-weight:600}
+/* Q mapping table */
+.q-tbl{width:100%;border-collapse:collapse}
+.q-tbl thead tr{background:#f0f4ff}
+.q-tbl th{padding:9px 10px;font-size:11.5px;font-weight:700;color:var(--primary);border-bottom:2px solid var(--border);white-space:nowrap}
+.q-tbl td{padding:6px 8px;border-bottom:1px solid #f0f2f8;vertical-align:middle}
+.q-tbl tr:last-child td{border-bottom:none}
+.q-tbl tr:hover td{background:#f8faff}
+.q-tbl input[type=text]{width:100%;padding:5px 8px;border:1px solid var(--border);border-radius:5px;font-size:12px;background:#fff}
+.q-tbl input[type=number]{width:72px;padding:5px 7px;border:1px solid var(--border);border-radius:5px;font-size:12px;text-align:center;background:#fff}
+.q-tbl select{width:100%;padding:5px 8px;border:1px solid var(--border);border-radius:5px;font-size:12px;background:#fff;cursor:pointer}
+.q-tbl input:focus,.q-tbl select:focus{border-color:var(--primary-light);outline:none}
+/* CO coverage bar */
+.co-cov-bar{display:flex;height:28px;border-radius:6px;overflow:hidden;gap:2px;margin:10px 0}
+.co-cov-seg{display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;min-width:24px;transition:flex .4s}
+/* Mark sheet table */
+.ms-tbl{width:100%;border-collapse:collapse;font-size:12px}
+.ms-tbl th{background:var(--primary);color:#fff;padding:7px 10px;text-align:center;font-weight:600;white-space:nowrap;position:sticky;top:0;z-index:1}
+.ms-tbl th.name-col{text-align:left;background:#162d4b}
+.ms-tbl td{padding:6px 9px;border-bottom:1px solid #f0f2f8;text-align:center;font-size:12px}
+.ms-tbl td.name-col{text-align:left;font-weight:500;background:#fafbff;white-space:nowrap;position:sticky;left:0;z-index:1}
+.ms-tbl tr:hover td{background:#f0f4ff}
+.mark-hi{background:#dcfce7!important;color:#15803d;font-weight:600}
+.mark-md{background:#fef3c7!important;color:#a16207;font-weight:600}
+.mark-lo{background:#fee2e2!important;color:#b91c1c;font-weight:600}
+.mark-na{background:#f9fafb!important;color:#9ca3af}
+/* CO summary strip */
+.co-strip{display:grid;gap:10px;margin-top:16px}
+.co-strip-row{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px}
+.co-strip-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.co-strip-title{font-size:12.5px;font-weight:700;color:var(--primary)}
+.co-strip-stats{display:flex;gap:14px;font-size:11.5px;color:var(--muted)}
+.co-strip-stats span strong{color:var(--text)}
+.stat-box{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+.stat-item{background:#f4f6fb;border-radius:6px;padding:6px 12px;text-align:center;min-width:70px}
+.stat-item .sv{font-size:16px;font-weight:700;color:var(--primary)}
+.stat-item .sl{font-size:10.5px;color:var(--muted);margin-top:1px}
+/* Settings bar */
+.sbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--info-bg);border:1px solid var(--info-border);border-radius:var(--r);padding:10px 14px;margin-bottom:18px;font-size:12.5px;color:var(--info)}
+.sbar input[type=number]{width:62px;padding:4px 7px;border:1px solid var(--info-border);border-radius:5px;font-size:12.5px;background:#fff;color:var(--text)}
+/* Divider */
+.div{border:none;border-top:1px solid var(--border);margin:18px 0}
+@media print{.nav,.btn,input,select{display:none!important}.main{padding:0}.card,.assess-wrap{box-shadow:none}}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-logo">CO</div>
+  <div>
+    <h1>CO-PO Attainment Calculator</h1>
+    <p>NAAC Outcome-Based Education — AI-Powered Question & Marks Analysis</p>
+  </div>
+</div>
+
+<div class="nav">
+  <div class="ntab active" onclick="showPg('setup')" id="tab-setup"><span class="sn">1</span> Program Setup</div>
+  <div class="ntab" onclick="showPg('copo')" id="tab-copo"><span class="sn">2</span> CO-PO Mapping</div>
+  <div class="ntab" onclick="showPg('marks')" id="tab-marks"><span class="sn">3</span> Marks &amp; Assessment</div>
+  <div class="ntab" onclick="showPg('survey')" id="tab-survey"><span class="sn">4</span> Indirect Attainment</div>
+  <div class="ntab" onclick="showPg('results')" id="tab-results"><span class="sn">5</span> Results &amp; Report</div>
+</div>
+
+<!-- ═══════════ PAGE 1: SETUP ═══════════ -->
+<div class="main pg active" id="page-setup">
+  <div class="sec-ttl">Program & Course Setup</div>
+  <div class="sec-dsc">Define Program Outcomes (POs), then add courses with their Course Outcomes (COs).</div>
+  <div class="card">
+    <div class="ch"><span class="ct">Program Outcomes (POs)</span><button class="btn bo sm" onclick="addPO()">+ Add PO</button></div>
+    <div class="tw"><table><thead><tr><th width="90">PO ID</th><th>Description</th><th width="70">Remove</th></tr></thead><tbody id="po-tbody"></tbody></table></div>
+    <div style="margin-top:10px"><button class="btn bo sm" onclick="loadDefaultPOs()">↺ Load Standard 12 POs (NBA/NAAC)</button></div>
+  </div>
+  <div class="card">
+    <div class="ch"><span class="ct">Courses</span><button class="btn bp sm" onclick="openAddCourse()">+ Add Course</button></div>
+    <div id="course-list"></div>
+  </div>
+  <div id="course-form" class="card" style="display:none;border:2px solid var(--primary-light)">
+    <div class="ct" style="margin-bottom:14px" id="cf-title">Add New Course</div>
+    <div class="frow">
+      <div class="fg"><label>Course Code</label><input class="fc" id="f-code" placeholder="CS301"></div>
+      <div class="fg" style="flex:2"><label>Course Name</label><input class="fc" id="f-name" placeholder="Data Structures and Algorithms"></div>
+      <div class="fg" style="max-width:90px"><label>Credits</label><input class="fc" type="number" id="f-credits" value="3" min="1" max="6"></div>
+      <div class="fg" style="max-width:100px"><label>Semester</label><input class="fc" id="f-sem" placeholder="III"></div>
+    </div>
+    <div class="frow"><div class="fg" style="max-width:160px"><label>Number of COs</label><select class="fc" id="f-ncos" onchange="renderCOInputs()"><option value="3">3 COs</option><option value="4">4 COs</option><option value="5" selected>5 COs</option><option value="6">6 COs</option></select></div></div>
+    <div id="co-inputs" style="margin-bottom:14px"></div>
+    <div style="display:flex;gap:8px"><button class="btn bp" onclick="saveCourse()">Save Course</button><button class="btn bo" onclick="cancelCourse()">Cancel</button></div>
+  </div>
+  <div style="margin-top:18px;display:flex;justify-content:flex-end"><button class="btn ba" onclick="showPg('copo')">Next: CO-PO Mapping →</button></div>
+</div>
+
+<!-- ═══════════ PAGE 2: CO-PO MAPPING ═══════════ -->
+<div class="main pg" id="page-copo">
+  <div class="sec-ttl">CO-PO Mapping Matrix</div>
+  <div class="sec-dsc">Set correlation strength between each CO and PO. 0 = No link, 1 = Low, 2 = Medium, 3 = High.</div>
+  <div class="al ali">Only map COs that genuinely contribute to a PO. Over-mapping inflates attainment figures.</div>
+  <div id="copo-matrices"></div>
+  <div style="display:flex;justify-content:space-between;margin-top:14px">
+    <button class="btn bo" onclick="showPg('setup')">← Back</button>
+    <button class="btn ba" onclick="showPg('marks')">Next: Marks & Assessment →</button>
+  </div>
+</div>
+
+<!-- ═══════════ PAGE 3: MARKS ═══════════ -->
+<div class="main pg" id="page-marks">
+  <div class="sec-ttl">Assessment — Question Mapping & Student Marks</div>
+  <div class="sec-dsc">For each assessment: upload the question paper → AI maps questions to COs → you confirm → upload student marks → system computes CO-wise contribution.</div>
+  <div class="sbar">
+    <span>Pass threshold:</span><input type="number" id="threshold-pct" value="50" min="1" max="100">%
+    <span style="margin-left:8px">Attainment Level 3 if ≥</span><input type="number" id="lvl3-pct" value="60" min="1" max="100">% students pass
+    <span>Level 2 if ≥</span><input type="number" id="lvl2-pct" value="40" min="1" max="100">% pass
+    <span style="color:var(--muted);font-size:11px">(else Level 1)</span>
+  </div>
+  <div id="marks-courses"></div>
+  <div style="display:flex;justify-content:space-between;margin-top:14px">
+    <button class="btn bo" onclick="showPg('copo')">← Back</button>
+    <button class="btn ba" onclick="showPg('survey')">Next: Indirect Attainment →</button>
+  </div>
+</div>
+
+<!-- ═══════════ PAGE 4: SURVEY ═══════════ -->
+<div class="main pg" id="page-survey">
+  <div class="sec-ttl">Indirect Attainment (Exit Surveys)</div>
+  <div class="sec-dsc">Enter attainment levels from course exit surveys, alumni feedback, etc.</div>
+  <div class="sbar">
+    <span>Direct attainment weight:</span><input type="number" id="direct-wt" value="80" min="1" max="100">%
+    <span style="margin-left:8px">Indirect weight:</span><input type="number" id="indirect-wt" value="20" min="1" max="100">%
+  </div>
+  <div id="survey-section"></div>
+  <div style="display:flex;justify-content:space-between;margin-top:14px">
+    <button class="btn bo" onclick="showPg('marks')">← Back</button>
+    <button class="btn ba" onclick="calcAndShowResults()">Calculate Final Results →</button>
+  </div>
+</div>
+
+<!-- ═══════════ PAGE 5: RESULTS ═══════════ -->
+<div class="main pg" id="page-results">
+  <div class="sec-ttl">Attainment Results & NAAC Report</div>
+  <div class="sec-dsc">CO and PO attainment computed as per OBE framework.</div>
+  <div id="results-content"><div class="empty"><div class="ei">📊</div><p>Complete all steps and click "Calculate Final Results".</p></div></div>
+</div>
+
+<!-- Hidden file pickers -->
+<input type="file" id="qp-inp" accept=".pdf,.png,.jpg,.jpeg" style="display:none" onchange="handleQPFile(this)">
+<input type="file" id="ms-inp" accept=".csv,.xlsx,.xls" style="display:none" onchange="handleMSFile(this)">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+/* ══════════════════════════════════════
+   APP STATE
+   assessments[courseId] = [{
+     id, name, type,
+     questions:[{id,num,text,maxMarks,coId,aiConf}],
+     students:[{name,qMarks:{qId:val}}],
+     substep: 1|2|3
+   }]
+   ══════════════════════════════════════ */
+const APP={pos:[],courses:[],copoMap:{},assessments:{},indirect:{},editCourseId:null};
+let _qpCid=null,_qpAi=null,_msCid=null,_msAi=null;
+
+/* ── helpers ── */
+function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function uid(){return 'id'+Date.now()+'_'+Math.random().toString(36).slice(2,7);}
+function showPg(name){
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.ntab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.getElementById('tab-'+name).classList.add('active');
+  if(name==='copo')renderCOPOMatrices();
+  if(name==='marks')renderMarksPage();
+  if(name==='survey')renderSurveyPage();
+}
+
+/* ══════════════════════════════════════
+   PAGE 1 — POs & Courses
+   ══════════════════════════════════════ */
+function loadDefaultPOs(){
+  APP.pos=[
+    {id:'PO1',desc:'Engineering knowledge'},{id:'PO2',desc:'Problem analysis'},
+    {id:'PO3',desc:'Design/development of solutions'},{id:'PO4',desc:'Conduct investigations of complex problems'},
+    {id:'PO5',desc:'Modern tool usage'},{id:'PO6',desc:'The engineer and society'},
+    {id:'PO7',desc:'Environment and sustainability'},{id:'PO8',desc:'Ethics'},
+    {id:'PO9',desc:'Individual and team work'},{id:'PO10',desc:'Communication'},
+    {id:'PO11',desc:'Project management and finance'},{id:'PO12',desc:'Life-long learning'}
+  ];
+  renderPOs();
+}
+function renderPOs(){
+  document.getElementById('po-tbody').innerHTML=APP.pos.map((p,i)=>
+    `<tr><td><strong>${esc(p.id)}</strong></td>
+    <td><input class="fc" style="font-size:12px" value="${esc(p.desc)}" onchange="APP.pos[${i}].desc=this.value"></td>
+    <td><button class="btn xs bd" onclick="removePO(${i})">✕</button></td></tr>`
+  ).join('');
+}
+function addPO(){APP.pos.push({id:`PO${APP.pos.length+1}`,desc:''});renderPOs();}
+function removePO(i){APP.pos.splice(i,1);renderPOs();}
+
+function renderCOInputs(){
+  const n=parseInt(document.getElementById('f-ncos').value);
+  const ex=window._editCourse?window._editCourse.cos:[];
+  document.getElementById('co-inputs').innerHTML=Array.from({length:n},(_,i)=>`
+    <div class="frow">
+      <div class="fg" style="flex:0;min-width:75px"><label>CO${i+1} ID</label><input class="fc" id="coi-${i}" value="${esc(ex[i]?.id||`CO${i+1}`)}" style="text-align:center"></div>
+      <div class="fg"><label>CO${i+1} Description (what student will achieve)</label><input class="fc" id="cod-${i}" placeholder="Apply data structures to solve computational problems..." value="${esc(ex[i]?.desc||'')}"></div>
+    </div>`).join('');
+}
+function openAddCourse(){
+  APP.editCourseId=null;window._editCourse=null;
+  document.getElementById('cf-title').textContent='Add New Course';
+  ['f-code','f-name','f-sem'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-credits').value=3;document.getElementById('f-ncos').value=5;
+  renderCOInputs();document.getElementById('course-form').style.display='block';
+  document.getElementById('course-form').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function cancelCourse(){document.getElementById('course-form').style.display='none';APP.editCourseId=null;window._editCourse=null;}
+function saveCourse(){
+  const code=document.getElementById('f-code').value.trim();
+  const name=document.getElementById('f-name').value.trim();
+  if(!code||!name){alert('Enter course code and name.');return;}
+  const n=parseInt(document.getElementById('f-ncos').value);
+  const cos=Array.from({length:n},(_,i)=>({
+    id:document.getElementById(`coi-${i}`)?.value.trim()||`CO${i+1}`,
+    desc:document.getElementById(`cod-${i}`)?.value.trim()||''
+  }));
+  const d={code,name,credits:parseInt(document.getElementById('f-credits').value)||3,sem:document.getElementById('f-sem').value.trim(),cos};
+  if(APP.editCourseId){
+    const idx=APP.courses.findIndex(c=>c.id===APP.editCourseId);
+    if(idx>=0)APP.courses[idx]={...APP.courses[idx],...d};
+  }else{
+    const id=uid();APP.courses.push({id,...d});
+    APP.copoMap[id]={};APP.assessments[id]=[];APP.indirect[id]={};
+  }
+  cancelCourse();renderCourseList();
+}
+function editCourse(id){
+  const c=APP.courses.find(x=>x.id===id);if(!c)return;
+  APP.editCourseId=id;window._editCourse=c;
+  document.getElementById('cf-title').textContent='Edit Course';
+  document.getElementById('f-code').value=c.code;document.getElementById('f-name').value=c.name;
+  document.getElementById('f-credits').value=c.credits;document.getElementById('f-sem').value=c.sem||'';
+  document.getElementById('f-ncos').value=c.cos.length;
+  renderCOInputs();
+  c.cos.forEach((co,i)=>{
+    const ei=document.getElementById(`coi-${i}`);const ed=document.getElementById(`cod-${i}`);
+    if(ei)ei.value=co.id;if(ed)ed.value=co.desc;
+  });
+  document.getElementById('course-form').style.display='block';
+  document.getElementById('course-form').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function removeCourse(id){
+  if(!confirm('Remove this course and all its assessment data?'))return;
+  APP.courses=APP.courses.filter(c=>c.id!==id);
+  delete APP.copoMap[id];delete APP.assessments[id];delete APP.indirect[id];
+  renderCourseList();
+}
+function renderCourseList(){
+  const el=document.getElementById('course-list');
+  if(!APP.courses.length){el.innerHTML='<div class="empty"><div class="ei">📚</div><p>No courses added yet.</p></div>';return;}
+  el.innerHTML=APP.courses.map(c=>`
+    <div style="border:1px solid var(--border);border-radius:var(--rl);overflow:hidden;margin-bottom:10px">
+      <div style="background:#f0f4fb;padding:10px 14px;display:flex;align-items:center;justify-content:space-between">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <span class="tag">${esc(c.code)}</span>
+          <strong>${esc(c.name)}</strong>
+          <span style="font-size:11.5px;color:var(--muted)">${c.credits} Credits · Sem ${c.sem||'—'}</span>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button class="btn sm bo" onclick="editCourse('${c.id}')">Edit</button>
+          <button class="btn sm bd" onclick="removeCourse('${c.id}')">Remove</button>
+        </div>
+      </div>
+      <div style="padding:8px 14px;background:#fafbff;border-top:1px solid var(--border)">
+        ${c.cos.map(co=>`<span class="co-chip"><strong>${esc(co.id)}</strong>: ${esc(co.desc||'(no description)')}</span>`).join('')}
+      </div>
+    </div>`).join('');
+}
+
+/* ══════════════════════════════════════
+   PAGE 2 — CO-PO Matrix
+   ══════════════════════════════════════ */
+function renderCOPOMatrices(){
+  const el=document.getElementById('copo-matrices');
+  if(!APP.courses.length||!APP.pos.length){el.innerHTML='<div class="al alw">Add courses and POs in Step 1 first.</div>';return;}
+  el.innerHTML=APP.courses.map(c=>{
+    if(!APP.copoMap[c.id])APP.copoMap[c.id]={};
+    const rows=c.cos.map(co=>{
+      if(!APP.copoMap[c.id][co.id])APP.copoMap[c.id][co.id]={};
+      const cells=APP.pos.map(po=>{
+        const v=APP.copoMap[c.id][co.id][po.id]||0;
+        return`<td style="text-align:center"><select class="corr-sel c${v}" onchange="setCorr('${c.id}','${co.id}','${po.id}',this)">
+          <option value="0"${v==0?' selected':''}>0</option><option value="1"${v==1?' selected':''}>1</option>
+          <option value="2"${v==2?' selected':''}>2</option><option value="3"${v==3?' selected':''}>3</option>
+        </select></td>`;
+      }).join('');
+      return`<tr><td><strong>${esc(co.id)}</strong></td><td style="color:var(--muted);font-size:11.5px;max-width:180px;white-space:normal">${esc(co.desc)}</td>${cells}</tr>`;
+    }).join('');
+    return`<div class="card"><div class="ct" style="margin-bottom:12px">${esc(c.code)} — ${esc(c.name)}</div>
+      <div class="tw"><table><thead><tr><th>CO</th><th>Description</th>${APP.pos.map(p=>`<th style="text-align:center">${p.id}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div></div>`;
+  }).join('');
+}
+function setCorr(cid,coId,poId,sel){const v=parseInt(sel.value);APP.copoMap[cid][coId][poId]=v;sel.className='corr-sel c'+v;}
+
+/* ══════════════════════════════════════
+   PAGE 3 — MARKS & ASSESSMENT (FULL)
+   ══════════════════════════════════════ */
+const CO_COLORS=['#4f46e5','#0891b2','#16a34a','#d97706','#dc2626','#7c3aed','#0e7490','#15803d'];
+
+function renderMarksPage(){
+  const el=document.getElementById('marks-courses');
+  if(!APP.courses.length){el.innerHTML='<div class="al alw">Add courses in Step 1 first.</div>';return;}
+  el.innerHTML=APP.courses.map(c=>{
+    if(!APP.assessments[c.id])APP.assessments[c.id]=[];
+    return`<div class="card">
+      <div class="ch">
+        <div>
+          <span class="ct">${esc(c.code)} — ${esc(c.name)}</span>
+          <span class="tag" style="margin-left:8px;font-weight:400">${c.credits} Cr · ${c.cos.length} COs</span>
+        </div>
+        <button class="btn bp sm" onclick="addAssessment('${c.id}')">+ Add Assessment</button>
+      </div>
+      <div id="abl-${c.id}">${renderAssessBlocks(c)}</div>
+    </div>`;
+  }).join('');
+}
+
+function reRender(cid){
+  const c=APP.courses.find(x=>x.id===cid);
+  if(c&&document.getElementById('abl-'+cid))
+    document.getElementById('abl-'+cid).innerHTML=renderAssessBlocks(c);
+}
+
+function renderAssessBlocks(c){
+  const arr=APP.assessments[c.id]||[];
+  if(!arr.length)return'<div class="empty" style="padding:20px"><p>No assessments yet. Click "+ Add Assessment" to begin.</p></div>';
+  return arr.map((a,ai)=>renderOneAssess(c,a,ai)).join('');
+}
+
+function renderOneAssess(c,a,ai){
+  const ss=a.substep||1;
+  const q=a.questions||[];const s=a.students||[];
+  const qDone=q.length>0;const msDone=s.length>0;
+  function stClass(n){
+    if(n===1)return ss===1?'act':(qDone?'done':'act');
+    if(n===2)return !qDone?'pend':(ss===2?'act':(msDone||ss===3?'done':''));
+    if(n===3)return !qDone?'pend':(msDone?'done':(ss===3?'act':''));
+    return '';
+  }
+  function stClick(n){return(!qDone&&n>1)||(!msDone&&n>2&&n>ss+1)?'':` onclick="goSubstep('${c.id}',${ai},${n})"` ;}
+  const totalQ=q.length;const totalMarks=q.reduce((s,q)=>s+(parseFloat(q.maxMarks)||0),0);
+  const mappedQ=q.filter(q=>q.coId).length;
+
+  return`<div class="assess-wrap" id="aw-${c.id}-${ai}">
+  <div class="assess-hdr">
+    <div class="assess-hdr-left">
+      <span style="font-weight:700;font-size:15px">${esc(a.name)}</span>
+      <span class="pill ptype">${esc(a.type)}</span>
+      ${qDone?`<span class="pill pq">${totalQ} Qs · ${totalMarks} marks</span>`:''}
+      ${qDone&&mappedQ<totalQ?`<span class="pill" style="background:#fee2e2;color:#b91c1c">${totalQ-mappedQ} unmapped</span>`:''}
+      ${msDone?`<span class="pill pco">${s.length} students loaded</span>`:''}
+    </div>
+    <button class="btn xs" style="background:rgba(255,80,80,.18);color:#fca5a5;border:1px solid rgba(255,80,80,.25)" onclick="removeAssess('${c.id}',${ai})">✕ Remove</button>
+  </div>
+
+  <div class="step-track">
+    <div class="st ${stClass(1)}"${stClick(1)}>
+      <div class="st-num">${stClass(1)==='done'?'✓':'1'}</div>
+      <span class="st-lbl">Upload Question Paper<br><span style="font-weight:400;color:var(--muted)">AI extracts all questions</span></span>
+    </div>
+    <div class="st ${stClass(2)}"${stClick(2)}>
+      <div class="st-num">${stClass(2)==='done'?'✓':'2'}</div>
+      <span class="st-lbl">Review Q → CO Mapping<br><span style="font-weight:400;color:var(--muted)">Confirm AI suggestions</span></span>
+    </div>
+    <div class="st ${stClass(3)}"${stClick(3)}>
+      <div class="st-num">${stClass(3)==='done'?'✓':'3'}</div>
+      <span class="st-lbl">Upload Mark Sheet<br><span style="font-weight:400;color:var(--muted)">CO contribution auto-computed</span></span>
+    </div>
+  </div>
+
+  <div class="sbody">
+    ${ss===1?renderSS1(c,a,ai):ss===2?renderSS2(c,a,ai):renderSS3(c,a,ai)}
+  </div>
+</div>`;
+}
+
+/* ──────── SUBSTEP 1: Upload Question Paper ──────── */
+function renderSS1(c,a,ai){
+  const qDone=a.questions&&a.questions.length>0;
+  return`
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start">
+  <div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:14px">
+      Upload the question paper as a <strong>PDF or image</strong>. Claude AI will read every question, sub-question, and part — extract the marks and suggest which Course Outcome each question best maps to, based on your defined COs.
+    </p>
+    <div class="upzone" onclick="triggerQP('${c.id}',${ai})" id="upz-${c.id}-${ai}">
+      <span class="uico">📄</span>
+      <strong>Click to Upload Question Paper</strong>
+      <small>PDF, PNG, JPG · Max 15 MB</small>
+    </div>
+    <div id="qp-status-${c.id}-${ai}" style="margin-top:12px"></div>
+    <div style="margin-top:12px;display:flex;align-items:center;gap:10px">
+      <span style="color:var(--muted);font-size:12px">or</span>
+      <button class="btn bo sm" onclick="manualAddQs('${c.id}',${ai})">✏️ Enter Questions Manually</button>
+    </div>
+  </div>
+  <div>
+    <div style="background:#f8faff;border:1px solid var(--border);border-radius:var(--rl);padding:16px">
+      <div style="font-size:12.5px;font-weight:700;color:var(--primary);margin-bottom:10px">How AI Question Mapping Works</div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        ${['📤 You upload the question paper (PDF or image)','🤖 AI reads every question, sub-question, and part','📋 AI extracts: Question No., description, max marks','🎯 AI suggests which CO each question tests','✏️ You review and correct any suggestions','✅ Confirm the map and proceed to mark upload'].map((s,i)=>`<div style="display:flex;align-items:flex-start;gap:8px;font-size:12px"><span style="background:var(--primary);color:#fff;border-radius:50%;width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;margin-top:1px">${i+1}</span><span style="color:var(--muted)">${s}</span></div>`).join('')}
+      </div>
+    </div>
+    ${qDone?`<div class="al als" style="margin-top:10px">✓ <strong>${a.questions.length} questions</strong> already extracted. <a href="#" style="color:var(--success)" onclick="goSubstep('${c.id}',${ai},2);return false">Review mapping →</a></div>`:''}
+  </div>
+</div>`;
+}
+
+/* ──────── SUBSTEP 2: Q → CO Mapping Review ──────── */
+function renderSS2(c,a,ai){
+  if(!a.questions||!a.questions.length)return'<div class="al alw">No questions found. Go to Step 1 to upload the question paper.</div>';
+  const qs=a.questions;const totalMax=qs.reduce((s,q)=>s+(parseFloat(q.maxMarks)||0),0);
+  const unmapped=qs.filter(q=>!q.coId).length;
+
+  // CO coverage bar
+  const coMaxMap={};c.cos.forEach(co=>{coMaxMap[co.id]=qs.filter(q=>q.coId===co.id).reduce((s,q)=>s+(parseFloat(q.maxMarks)||0),0);});
+  const covBar=totalMax>0?c.cos.map((co,i)=>{
+    const pct=((coMaxMap[co.id]||0)/totalMax*100).toFixed(1);
+    const col=CO_COLORS[i%CO_COLORS.length];
+    return pct>0?`<div class="co-cov-seg" style="flex:${pct};background:${col}" title="${co.id}: ${pct}%">${pct>8?co.id:''}</div>`:'';
+  }).join(''):'';
+
+  // Q rows
+  const coOpts=c.cos.map(co=>`<option value="${esc(co.id)}">${esc(co.id)} — ${esc(co.desc.substring(0,40))}${co.desc.length>40?'...':''}</option>`).join('');
+  const qrows=qs.map((q,qi)=>{
+    const aiConf=q.aiConf||'auto';
+    const confBadge=aiConf==='high'?`<span class="ai-conf-high">● High</span>`:aiConf==='med'?`<span class="ai-conf-med">● Med</span>`:aiConf==='manual'?`<span style="font-size:11px;color:var(--muted)">manual</span>`:`<span class="ai-conf-low">● Check</span>`;
+    return`<tr>
+      <td><input type="text" value="${esc(q.num||`Q${qi+1}`)}" style="width:62px;text-align:center" onchange="updQ('${c.id}',${ai},${qi},'num',this.value)"></td>
+      <td><input type="text" value="${esc(q.text)}" placeholder="Skill / topic tested by this question" onchange="updQ('${c.id}',${ai},${qi},'text',this.value)"></td>
+      <td><input type="number" value="${q.maxMarks||0}" min="0" style="width:64px" onchange="updQ('${c.id}',${ai},${qi},'maxMarks',parseFloat(this.value)||0);refreshSS2('${c.id}',${ai})"></td>
+      <td>
+        <select onchange="updQ('${c.id}',${ai},${qi},'coId',this.value);refreshSS2('${c.id}',${ai})" style="${!q.coId?'border-color:#fca5a5;background:#fff8f8':''}">
+          <option value="">— Select CO —</option>${c.cos.map(co=>`<option value="${esc(co.id)}"${q.coId===co.id?' selected':''}>${esc(co.id)}: ${esc(co.desc.substring(0,35))}${co.desc.length>35?'...':''}</option>`).join('')}
+        </select>
+      </td>
+      <td style="text-align:center">${confBadge}</td>
+      <td style="text-align:center"><button class="btn xs bd" onclick="removeQ('${c.id}',${ai},${qi})">✕</button></td>
+    </tr>`;
+  }).join('');
+
+  // CO summary rows
+  const coSumRows=c.cos.map((co,i)=>{
+    const coQs=qs.filter(q=>q.coId===co.id);
+    const mx=coQs.reduce((s,q)=>s+(parseFloat(q.maxMarks)||0),0);
+    const pct=totalMax>0?((mx/totalMax)*100).toFixed(1):0;
+    const col=CO_COLORS[i%CO_COLORS.length];
+    return`<tr>
+      <td><span style="display:inline-flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:3px;background:${col};flex-shrink:0"></span><strong>${esc(co.id)}</strong></span></td>
+      <td style="color:var(--muted);font-size:11.5px">${esc(co.desc)}</td>
+      <td style="text-align:center">${coQs.length?coQs.map(q=>`<span class="pill pq" style="margin:1px">${esc(q.num||'?')}</span>`).join(''):'<span style="color:#9ca3af;font-size:12px">none</span>'}</td>
+      <td style="text-align:center;font-weight:700">${mx}</td>
+      <td style="text-align:center;font-weight:600;color:${mx>0?col:'#9ca3af'}">${pct}%</td>
+      <td style="min-width:80px"><div class="prog-bar" style="height:6px"><div class="prog-fill" style="width:${pct}%;background:${col}"></div></div></td>
+    </tr>`;
+  }).join('');
+
+  return`
+<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+    <span style="font-size:14px;font-weight:600;color:var(--primary)">Question → CO Mapping</span>
+    <span class="ai-badge">AI Suggested</span>
+    <span style="font-size:12px;color:var(--muted)">${qs.length} questions · ${totalMax} total marks</span>
+    ${unmapped?`<span class="pill" style="background:#fee2e2;color:#b91c1c">${unmapped} questions not yet mapped</span>`:'<span class="pill" style="background:#dcfce7;color:#16a34a">All questions mapped ✓</span>'}
+  </div>
+  <div style="display:flex;gap:8px">
+    <button class="btn bo sm" onclick="addQRow('${c.id}',${ai})">+ Add Row</button>
+    <button class="btn bs sm" onclick="confirmMapping('${c.id}',${ai})">✓ Confirm Mapping & Go to Mark Sheet →</button>
+  </div>
+</div>
+
+<div style="margin-bottom:14px">
+  <div style="font-size:11.5px;color:var(--muted);margin-bottom:5px;font-weight:600">CO COVERAGE (% of total marks)</div>
+  <div class="co-cov-bar" id="covbar-${c.id}-${ai}">${covBar||'<div style="flex:1;background:#e5e7eb;display:flex;align-items:center;justify-content:center;font-size:11px;color:#9ca3af">Map questions to COs to see coverage</div>'}</div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">${c.cos.map((co,i)=>`<span style="font-size:10.5px;display:flex;align-items:center;gap:3px"><span style="width:8px;height:8px;border-radius:2px;background:${CO_COLORS[i%CO_COLORS.length]}"></span>${esc(co.id)}: ${coMaxMap[co.id]||0} marks</span>`).join('')}</div>
+</div>
+
+<div class="tw" style="max-height:380px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--r)">
+  <table class="q-tbl">
+    <thead><tr>
+      <th style="width:72px">Q No.</th>
+      <th>Skill / Topic Tested</th>
+      <th style="width:80px;text-align:center">Max Marks</th>
+      <th style="min-width:220px">Maps to CO</th>
+      <th style="width:70px;text-align:center">AI Conf.</th>
+      <th style="width:40px"></th>
+    </tr></thead>
+    <tbody id="qtbody-${c.id}-${ai}">${qrows}</tbody>
+  </table>
+</div>
+
+<div style="margin-top:6px;display:flex;justify-content:flex-end">
+  <button class="btn bo sm" onclick="addQRow('${c.id}',${ai})">+ Add Question Row</button>
+</div>
+
+<div class="div"></div>
+<div style="font-size:13.5px;font-weight:700;color:var(--primary);margin-bottom:10px">CO-wise Distribution Summary</div>
+<div class="tw">
+  <table>
+    <thead><tr><th>CO</th><th>Description</th><th>Questions Mapped</th><th style="text-align:center">Total Marks</th><th style="text-align:center">% of Paper</th><th style="min-width:90px">Coverage</th></tr></thead>
+    <tbody>${coSumRows}</tbody>
+  </table>
+</div>`;
+}
+
+/* ──────── SUBSTEP 3: Upload Mark Sheet + CO Contribution Analysis ──────── */
+function renderSS3(c,a,ai){
+  const hasStudents=a.students&&a.students.length>0;
+  const thP=parseFloat(document.getElementById('threshold-pct')?.value)||50;
+  const l3=parseFloat(document.getElementById('lvl3-pct')?.value)||60;
+  const l2=parseFloat(document.getElementById('lvl2-pct')?.value)||40;
+
+  // ── CO max marks map ──
+  const coMaxMap={};
+  c.cos.forEach(co=>{coMaxMap[co.id]=(a.questions||[]).filter(q=>q.coId===co.id).reduce((s,q)=>s+(parseFloat(q.maxMarks)||0),0);});
+
+  let analysis='';
+  if(hasStudents){
+    const students=a.students;
+    const qs=a.questions||[];
+
+    // ── Compute per-student CO marks ──
+    const stuCOMarks=students.map(s=>({name:s.name,coMarks:computeStudentCOMarks(c,a,s)}));
+
+    // ── Q-wise raw marks table ──
+    const qHdr=qs.map(q=>`<th title="${esc(q.text)}">${esc(q.num||'?')}<br><span style="font-weight:400;font-size:10px">/${q.maxMarks}</span></th>`).join('');
+    const qRows=students.map(s=>`<tr>
+      <td class="name-col">${esc(s.name)}</td>
+      ${qs.map(q=>{
+        const m=s.qMarks&&s.qMarks[q.id]!==undefined?s.qMarks[q.id]:'—';
+        const mx=parseFloat(q.maxMarks)||0;
+        const pct=mx>0?Math.round((parseFloat(m)||0)/mx*100):-1;
+        const cls=pct<0?'mark-na':pct>=60?'mark-hi':pct>=40?'mark-md':'mark-lo';
+        return`<td class="${cls}">${m}</td>`;
+      }).join('')}
+    </tr>`).join('');
+
+    // ── CO-wise marks table ──
+    const coHdr=c.cos.map((co,i)=>{
+      const col=CO_COLORS[i%CO_COLORS.length];
+      return`<th style="background:${col};color:#fff;text-align:center">${esc(co.id)}<br><span style="font-weight:400;font-size:10px">Max:${coMaxMap[co.id]}</span></th>`;
+    }).join('');
+    const coRows=stuCOMarks.map(({name,coMarks})=>`<tr>
+      <td class="name-col">${esc(name)}</td>
+      ${c.cos.map(co=>{
+        const m=coMarks[co.id]||0;const mx=coMaxMap[co.id]||1;
+        const pct=mx>0?Math.round((m/mx)*100):0;
+        const cls=pct>=60?'mark-hi':pct>=40?'mark-md':'mark-lo';
+        return`<td class="${cls}" style="text-align:center"><strong>${m.toFixed(1)}</strong><div style="font-size:10px;opacity:.75">${pct}%</div></td>`;
+      }).join('')}
+    </tr>`).join('');
+
+    // ── Per-CO strip with stats + attainment preview ──
+    const tgtPct=thP/100;
+    const coStrips=c.cos.map((co,i)=>{
+      const mx=coMaxMap[co.id]||0;
+      if(!mx){return`<div class="co-strip-row" style="opacity:.5"><div class="co-strip-head"><span class="co-strip-title" style="color:${CO_COLORS[i%CO_COLORS.length]}">${esc(co.id)}: ${esc(co.desc)}</span><span style="font-size:11.5px;color:var(--muted)">No questions mapped</span></div></div>`;}
+      const tgt=mx*tgtPct;
+      const allMarks=stuCOMarks.map(s=>s.coMarks[co.id]||0);
+      const passing=allMarks.filter(m=>m>=tgt).length;
+      const total=allMarks.length;
+      const avg=total?allMarks.reduce((a,b)=>a+b,0)/total:0;
+      const passPct=total?(passing/total*100).toFixed(1):0;
+      const attLv=parseFloat(passPct)>=l3?3:parseFloat(passPct)>=l2?2:1;
+      const lvColors={1:'var(--danger)',2:'var(--warn)',3:'var(--success)'};
+      const col=CO_COLORS[i%CO_COLORS.length];
+      // Mini histogram (5 buckets)
+      const buckets=[0,0,0,0,0];
+      allMarks.forEach(m=>{const bi=Math.min(4,Math.floor((m/mx)*5));buckets[bi]++;});
+      const maxB=Math.max(...buckets,1);
+      const hist=buckets.map((b,bi)=>`<div style="display:flex;flex-direction:column;align-items:center;gap:2px;flex:1">
+        <div style="width:100%;background:${col};opacity:${0.3+0.7*(b/maxB)};height:${Math.max(4,Math.round((b/maxB)*36))}px;border-radius:2px 2px 0 0"></div>
+        <span style="font-size:9px;color:var(--muted)">${(bi*20)}-${(bi+1)*20}%</span>
+      </div>`).join('');
+
+      return`<div class="co-strip-row">
+        <div class="co-strip-head">
+          <div>
+            <span class="co-strip-title" style="color:${col}">● ${esc(co.id)}</span>
+            <span style="font-size:12px;color:var(--muted);margin-left:8px">${esc(co.desc)}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <span style="font-size:12px">Predicted Level: <strong style="color:${lvColors[attLv]}">Level ${attLv}</strong></span>
+            <span class="badge b${attLv}">${['','Not Attained','At Risk','Attained'][attLv]}</span>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr auto;gap:16px;align-items:start">
+          <div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+              <span style="font-size:11.5px;color:var(--muted)">Pass rate (≥${thP}% of ${mx} marks = ≥${tgt.toFixed(1)})</span>
+              <span style="font-size:12px;font-weight:700;color:${parseFloat(passPct)>=l3?'var(--success)':parseFloat(passPct)>=l2?'var(--warn)':'var(--danger)'}">${passing}/${total} students (${passPct}%)</span>
+            </div>
+            <div class="prog-bar" style="height:10px;margin-bottom:10px">
+              <div class="prog-fill" style="width:${passPct}%;background:${col}"></div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-item"><div class="sv">${avg.toFixed(1)}</div><div class="sl">Class avg</div></div>
+              <div class="stat-item"><div class="sv">${mx}</div><div class="sl">Max marks</div></div>
+              <div class="stat-item"><div class="sv">${(avg/mx*100).toFixed(0)}%</div><div class="sl">Avg %</div></div>
+              <div class="stat-item"><div class="sv">${Math.min(...allMarks).toFixed(0)}</div><div class="sl">Lowest</div></div>
+              <div class="stat-item"><div class="sv">${Math.max(...allMarks).toFixed(0)}</div><div class="sl">Highest</div></div>
+              <div class="stat-item"><div class="sv" style="color:var(--success)">${passing}</div><div class="sl">Passed</div></div>
+              <div class="stat-item"><div class="sv" style="color:var(--danger)">${total-passing}</div><div class="sl">Failed</div></div>
+            </div>
+          </div>
+          <div style="min-width:130px">
+            <div style="font-size:10.5px;color:var(--muted);font-weight:600;margin-bottom:4px;text-align:center">SCORE DISTRIBUTION</div>
+            <div style="display:flex;align-items:flex-end;height:40px;gap:2px;padding:0 4px">${hist}</div>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+
+    analysis=`
+<div class="div"></div>
+<div style="font-size:14px;font-weight:700;color:var(--primary);margin-bottom:14px">
+  Student Mark Analysis
+  <span style="font-size:12px;font-weight:400;color:var(--muted);margin-left:8px">${students.length} students · ${qs.length} questions</span>
+</div>
+
+<div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap" id="view-btns-${c.id}-${ai}">
+  <button class="btn bp sm" onclick="showView('${c.id}',${ai},'co')">CO-wise Marks</button>
+  <button class="btn bo sm" onclick="showView('${c.id}',${ai},'q')">Question-wise Marks</button>
+  <button class="btn bo sm" onclick="showView('${c.id}',${ai},'ana')">CO Contribution Analysis</button>
+</div>
+
+<div id="view-co-${c.id}-${ai}">
+  <div style="font-size:12px;color:var(--muted);margin-bottom:8px">Each CO's marks = sum of marks in all questions mapped to that CO. Color: 🟢 ≥60% · 🟡 40–59% · 🔴 &lt;40% of CO max marks.</div>
+  <div class="tw" style="max-height:360px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--r)">
+    <table class="ms-tbl"><thead><tr><th class="name-col">Student Name</th>${coHdr}</tr></thead><tbody>${coRows}</tbody></table>
+  </div>
+</div>
+
+<div id="view-q-${c.id}-${ai}" style="display:none">
+  <div style="font-size:12px;color:var(--muted);margin-bottom:8px">Raw marks per question as uploaded. Color: 🟢 ≥60% · 🟡 40–59% · 🔴 &lt;40% of question max marks.</div>
+  <div class="tw" style="max-height:360px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--r)">
+    <table class="ms-tbl"><thead><tr><th class="name-col">Student Name</th>${qHdr}</tr></thead><tbody>${qRows}</tbody></table>
+  </div>
+</div>
+
+<div id="view-ana-${c.id}-${ai}" style="display:none">
+  <div style="font-size:12px;color:var(--muted);margin-bottom:12px">Detailed CO contribution analysis: pass rate, class average, score distribution, and predicted attainment level per CO.</div>
+  <div class="co-strip">${coStrips}</div>
+</div>`;
+  }
+
+  return`
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px;align-items:start">
+  <div>
+    <div style="font-size:13.5px;font-weight:700;color:var(--primary);margin-bottom:10px">Upload Student Mark Sheet</div>
+    <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px">Upload a CSV or Excel file with one row per student and one column per question. The system will automatically compute each student's CO-wise marks from your Q→CO mapping.</p>
+    <div style="background:#f4f6fb;border:1px solid var(--border);border-radius:var(--r);padding:12px;margin-bottom:12px;font-size:12px">
+      <strong>Required format:</strong><br>
+      <code style="font-size:11px;background:#e8eef8;padding:3px 8px;border-radius:3px;display:inline-block;margin-top:5px">Student Name,${(a.questions||[]).map(q=>q.num||'?').join(',')}</code>
+      <div style="color:var(--muted);margin-top:5px">Column headers must match your question numbers exactly.</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn bo sm" onclick="downloadTemplate('${c.id}',${ai})">⬇ Download CSV Template</button>
+      <button class="btn bp sm" onclick="triggerMS('${c.id}',${ai})">⬆ Upload Mark Sheet</button>
+    </div>
+    <div id="ms-status-${c.id}-${ai}" style="margin-top:10px"></div>
+  </div>
+  <div style="background:#f0fdf4;border:1px solid var(--success-border);border-radius:var(--rl);padding:16px">
+    <div style="font-size:12.5px;font-weight:700;color:var(--success);margin-bottom:10px">What happens after upload?</div>
+    ${['Marks per question are read from your file','System looks up which CO each question is mapped to','Each student\'s marks are summed per CO (e.g. CO1 = Q1+Q3+Q5)','Pass/fail is determined for each student per CO','CO attainment level is computed for the whole class','Results feed into the final PO attainment in Step 5'].map((s,i)=>`<div style="display:flex;gap:8px;align-items:flex-start;margin-bottom:7px;font-size:12px"><span style="background:var(--success);color:#fff;border-radius:50%;width:16px;height:16px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;margin-top:1px">${i+1}</span><span style="color:var(--muted)">${s}</span></div>`).join('')}
+  </div>
+</div>
+${analysis}`;
+}
+
+function showView(cid,ai,which){
+  ['co','q','ana'].forEach(v=>{
+    const el=document.getElementById(`view-${v}-${cid}-${ai}`);
+    if(el)el.style.display=v===which?'block':'none';
+  });
+  const btns=document.querySelectorAll(`#view-btns-${cid}-${ai} .btn`);
+  btns.forEach((b,i)=>b.className=b.className.replace('bp','bo').replace('bo','bo'));
+  const map={co:0,q:1,ana:2};
+  if(btns[map[which]])btns[map[which]].className=btns[map[which]].className.replace('bo','bp');
+}
+
+/* ═══ Q operations ═══ */
+function updQ(cid,ai,qi,field,val){if(APP.assessments[cid]?.[ai]?.questions?.[qi])APP.assessments[cid][ai].questions[qi][field]=val;}
+function refreshSS2(cid,ai){
+  // Re-render just the SS2 body without full re-render to preserve focus
+  const c=APP.courses.find(x=>x.id===cid);
+  if(c)goSubstep(cid,ai,2);
+}
+function removeQ(cid,ai,qi){APP.assessments[cid][ai].questions.splice(qi,1);goSubstep(cid,ai,2);}
+function addQRow(cid,ai){
+  const a=APP.assessments[cid][ai];
+  a.questions.push({id:uid(),num:`Q${a.questions.length+1}`,text:'',maxMarks:10,coId:'',aiConf:'manual'});
+  goSubstep(cid,ai,2);
+}
+function confirmMapping(cid,ai){
+  const a=APP.assessments[cid][ai];
+  if(!a.questions.length){alert('Add at least one question first.');return;}
+  const unmapped=a.questions.filter(q=>!q.coId).length;
+  if(unmapped&&!confirm(`${unmapped} question(s) have no CO assigned and will not contribute to CO attainment. Continue?`))return;
+  goSubstep(cid,ai,3);
+}
+function manualAddQs(cid,ai){
+  const n=parseInt(prompt('How many questions do you want to add?','5'));
+  if(!n||isNaN(n)||n<1)return;
+  const a=APP.assessments[cid][ai];
+  if(!a.questions)a.questions=[];
+  for(let i=0;i<n;i++)a.questions.push({id:uid(),num:`Q${a.questions.length+1}`,text:'',maxMarks:10,coId:'',aiConf:'manual'});
+  goSubstep(cid,ai,2);
+}
+function removeAssess(cid,ai){APP.assessments[cid].splice(ai,1);reRender(cid);}
+function goSubstep(cid,ai,ss){APP.assessments[cid][ai].substep=ss;reRender(cid);}
+function addAssessment(cid){
+  const name=prompt('Assessment name (e.g. CIA-1, Mid Semester, End Semester Exam):');if(!name)return;
+  const type=prompt('Assessment type (CIA / ESE / Assignment / Quiz):','CIA')||'CIA';
+  if(!APP.assessments[cid])APP.assessments[cid]=[];
+  APP.assessments[cid].push({id:uid(),name,type,questions:[],students:[],substep:1});
+  reRender(cid);
+}
+
+/* ═══ AI: Question Paper Upload ═══ */
+function triggerQP(cid,ai){_qpCid=cid;_qpAi=ai;document.getElementById('qp-inp').click();}
+async function handleQPFile(input){
+  const file=input.files[0];if(!file)return;
+  const cid=_qpCid;const ai=_qpAi;input.value='';
+  const statusEl=document.getElementById(`qp-status-${cid}-${ai}`);
+  const zoneEl=document.getElementById(`upz-${cid}-${ai}`);
+  const c=APP.courses.find(x=>x.id===cid);
+  const a=APP.assessments[cid]?.[ai];
+  if(!c||!a)return;
+
+  statusEl.innerHTML=`<div class="ai-loading"><div class="spinner"></div><div style="font-size:13px;font-weight:600;color:#4f46e5">AI is reading the question paper…</div><div style="font-size:12px;color:#6b7280;margin-top:4px">Extracting questions, marks and mapping to your COs. This takes 15–30 seconds.</div></div>`;
+  if(zoneEl)zoneEl.style.opacity='.45';
+
+  try{
+    const b64=await readFile(file);
+    const isImg=file.type.startsWith('image/');
+    const mt=isImg?file.type:'application/pdf';
+    const coList=c.cos.map(co=>`${co.id}: ${co.desc}`).join('\n');
+    const part=isImg
+      ?{type:'image',source:{type:'base64',media_type:mt,data:b64.split(',')[1]}}
+      :{type:'document',source:{type:'base64',media_type:'application/pdf',data:b64.split(',')[1]}};
+
+    const prompt=`You are an expert academic analyst reviewing a university exam question paper.
+
+COURSE OUTCOMES (COs) defined for this course:
+${coList}
+
+Your task:
+1. Extract EVERY question, sub-question, and part visible in this paper
+2. For each, determine: question number, what knowledge/skill it tests, marks allocated, and which CO it best maps to
+3. Rate your confidence: "high" if clearly maps to one CO, "med" if somewhat ambiguous, "low" if unclear
+
+Output ONLY a valid JSON array with no markdown, no explanation, no code fences:
+[
+  {"num":"Q1","text":"brief skill/topic description (max 80 chars)","maxMarks":10,"coId":"CO1","aiConf":"high"},
+  {"num":"Q1a","text":"...","maxMarks":5,"coId":"CO2","aiConf":"med"},
+  ...
+]
+
+Rules:
+- Include EVERY visible question and sub-question
+- If marks not visible, use 0
+- Always assign a coId from the list provided — pick closest match
+- text = what cognitive skill this tests, not the question text itself`;
+
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:4000,messages:[{role:'user',content:[part,{type:'text',text:prompt}]}]})
+    });
+    const data=await res.json();
+    if(!res.ok)throw new Error(data.error?.message||'API error '+res.status);
+    const raw=data.content.map(b=>b.type==='text'?b.text:'').join('').trim();
+    let qs;
+    try{qs=JSON.parse(raw.replace(/```json|```/g,'').trim());}
+    catch(e){throw new Error('AI response could not be parsed. Try uploading a clearer image or a text-based PDF.');}
+    if(!Array.isArray(qs)||!qs.length)throw new Error('No questions detected. Ensure the file contains a readable question paper.');
+
+    a.questions=qs.map((q,i)=>({
+      id:uid(),num:String(q.num||`Q${i+1}`).trim(),text:String(q.text||'').trim(),
+      maxMarks:parseFloat(q.maxMarks)||0,coId:String(q.coId||'').trim(),
+      aiConf:['high','med','low'].includes(q.aiConf)?q.aiConf:'med'
+    }));
+    if(zoneEl)zoneEl.style.opacity='1';
+    statusEl.innerHTML=`<div class="al als">✓ AI extracted <strong>${qs.length} questions</strong>. Proceeding to mapping review…</div>`;
+    setTimeout(()=>goSubstep(cid,ai,2),1400);
+  }catch(err){
+    if(zoneEl)zoneEl.style.opacity='1';
+    statusEl.innerHTML=`<div class="al ald"><strong>Error:</strong> ${esc(err.message)}</div>`;
+  }
+}
+function readFile(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(new Error('Could not read file'));r.readAsDataURL(file);});}
+
+/* ═══ Mark Sheet Upload ═══ */
+function triggerMS(cid,ai){_msCid=cid;_msAi=ai;document.getElementById('ms-inp').click();}
+function downloadTemplate(cid,ai){
+  const c=APP.courses.find(x=>x.id===cid);const a=APP.assessments[cid][ai];
+  if(!a.questions||!a.questions.length){alert('Complete the Q→CO mapping in Step 2 first.');return;}
+  const hdrs=['Student Name',...a.questions.map(q=>q.num||'?')];
+  const rows=[hdrs,
+    ['Sample Student A',...a.questions.map(q=>+(parseFloat(q.maxMarks)*0.80).toFixed(0))],
+    ['Sample Student B',...a.questions.map(q=>+(parseFloat(q.maxMarks)*0.55).toFixed(0))],
+    ['Sample Student C',...a.questions.map(q=>+(parseFloat(q.maxMarks)*0.35).toFixed(0))]
+  ];
+  const csv=rows.map(r=>r.map(v=>JSON.stringify(String(v))).join(',')).join('\n');
+  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  const lnk=document.createElement('a');lnk.href=url;lnk.download=`${c.code}_${a.name}_marks_template.csv`;lnk.click();URL.revokeObjectURL(url);
+}
+function handleMSFile(input){
+  const file=input.files[0];if(!file)return;
+  const cid=_msCid;const ai=_msAi;input.value='';
+  const statusEl=document.getElementById(`ms-status-${cid}-${ai}`);
+  const ext=file.name.split('.').pop().toLowerCase();
+  if(ext==='csv'){
+    Papa.parse(file,{header:true,skipEmptyLines:true,
+      complete:r=>processMSRows(r.data,cid,ai,statusEl),
+      error:e=>{statusEl.innerHTML=`<div class="al ald">CSV error: ${e.message}</div>`;} });
+  }else if(['xlsx','xls'].includes(ext)){
+    const rd=new FileReader();
+    rd.onload=e=>{try{const wb=XLSX.read(e.target.result,{type:'binary'});const ws=wb.Sheets[wb.SheetNames[0]];processMSRows(XLSX.utils.sheet_to_json(ws,{defval:''}),cid,ai,statusEl);}catch(err){statusEl.innerHTML=`<div class="al ald">Excel error: ${esc(err.message)}</div>`;}};
+    rd.readAsBinaryString(file);
+  }else{statusEl.innerHTML='<div class="al ald">Unsupported format. Please upload CSV or Excel (.xlsx).</div>';}
+}
+function processMSRows(rows,cid,ai,statusEl){
+  const c=APP.courses.find(x=>x.id===cid);const a=APP.assessments[cid][ai];
+  if(!rows||!rows.length){statusEl.innerHTML='<div class="al ald">File appears empty.</div>';return;}
+  const hdrs=Object.keys(rows[0]);const nameCol=hdrs[0];
+  const students=[];let warns=0;
+  rows.forEach(row=>{
+    const name=String(row[nameCol]||'').trim();
+    if(!name||name.toLowerCase().startsWith('sample'))return;
+    const qMarks={};
+    a.questions.forEach(q=>{
+      const qk=(q.num||'').trim().toLowerCase().replace(/\s+/g,'');
+      let val='';
+      hdrs.forEach(h=>{if(h.trim().toLowerCase().replace(/\s+/g,'')=== qk)val=row[h];});
+      const parsed=parseFloat(val);
+      qMarks[q.id]=isNaN(parsed)?0:Math.min(parsed,parseFloat(q.maxMarks)||99999);
+    });
+    students.push({name,qMarks});
+  });
+  if(!students.length){statusEl.innerHTML='<div class="al ald">No valid student rows found. Check column headers match your question numbers.</div>';return;}
+  a.students=students;
+  statusEl.innerHTML=`<div class="al als">✓ ${students.length} students loaded. Scroll down to see CO contribution analysis.</div>`;
+  setTimeout(()=>goSubstep(cid,ai,3),300);
+}
+function computeStudentCOMarks(c,a,student){
+  const cm={};c.cos.forEach(co=>cm[co.id]=0);
+  if(!a.questions||!student.qMarks)return cm;
+  a.questions.forEach(q=>{if(!q.coId)return;const m=student.qMarks[q.id];if(m!==undefined&&!isNaN(m))cm[q.coId]=(cm[q.coId]||0)+m;});
+  return cm;
+}
+
+/* ══════════════════════════════════════
+   PAGE 4 — Survey
+   ══════════════════════════════════════ */
+function renderSurveyPage(){
+  const el=document.getElementById('survey-section');
+  if(!APP.courses.length){el.innerHTML='<div class="al alw">Add courses first.</div>';return;}
+  el.innerHTML=APP.courses.map(c=>{
+    if(!APP.indirect[c.id])APP.indirect[c.id]={};
+    const rows=c.cos.map(co=>{
+      const v=APP.indirect[c.id][co.id]??1;
+      return`<div class="srow"><label><strong>${esc(co.id)}</strong>: ${esc(co.desc||'(no description)')}</label>
+        <span style="font-size:12px;color:var(--muted)">Survey Level:</span>
+        <select class="fc" style="width:80px" onchange="APP.indirect['${c.id}']['${co.id}']=parseInt(this.value)">
+          <option value="1"${v==1?' selected':''}>1 — Low</option>
+          <option value="2"${v==2?' selected':''}>2 — Medium</option>
+          <option value="3"${v==3?' selected':''}>3 — High</option>
+        </select></div>`;
+    }).join('');
+    return`<div class="card"><div class="ct" style="margin-bottom:12px">${esc(c.code)} — ${esc(c.name)}</div>${rows}</div>`;
+  }).join('');
+}
+
+/* ══════════════════════════════════════
+   PAGE 5 — Calculation & Results
+   ══════════════════════════════════════ */
+function calcAndShowResults(){
+  showPg('results');
+  const thP=parseFloat(document.getElementById('threshold-pct').value)||50;
+  const l3=parseFloat(document.getElementById('lvl3-pct').value)||60;
+  const l2=parseFloat(document.getElementById('lvl2-pct').value)||40;
+  const dW=parseFloat(document.getElementById('direct-wt').value)||80;
+  const iW=parseFloat(document.getElementById('indirect-wt').value)||20;
+  const coAtt={};const poAtt={};
+
+  APP.courses.forEach(c=>{
+    coAtt[c.id]={};
+    const arr=APP.assessments[c.id]||[];
+    const cia=arr.filter(a=>a.type!=='ESE');const ese=arr.filter(a=>a.type==='ESE');
+    function grpAtt(grp){
+      if(!grp.length)return null;const lv={};
+      c.cos.forEach(co=>{
+        let tot=0,pass=0;
+        grp.forEach(a=>{
+          if(!a.students?.length||!a.questions?.length)return;
+          const mx=(a.questions||[]).filter(q=>q.coId===co.id).reduce((s,q)=>s+(parseFloat(q.maxMarks)||0),0);
+          if(!mx)return;const tgt=mx*thP/100;
+          a.students.forEach(s=>{const m=computeStudentCOMarks(c,a,s)[co.id]||0;tot++;if(m>=tgt)pass++;});
+        });
+        if(!tot){lv[co.id]=0;return;}
+        const pct=(pass/tot)*100;lv[co.id]=pct>=l3?3:pct>=l2?2:1;
+      });
+      return lv;
+    }
+    const cl=grpAtt(cia);const el=grpAtt(ese);
+    c.cos.forEach(co=>{
+      let d=cl&&el?(cl[co.id]*.4+el[co.id]*.6):cl?cl[co.id]:el?el[co.id]:0;
+      const ind=APP.indirect[c.id]?.[co.id]??1;
+      coAtt[c.id][co.id]={direct:+d.toFixed(2),indirect:ind,final:+(d*dW/100+ind*iW/100).toFixed(2)};
+    });
+  });
+
+  APP.pos.forEach(po=>{
+    let ws=0,tc=0;
+    APP.courses.forEach(c=>{
+      if(!APP.copoMap[c.id])return;
+      let sp=0,sc=0;
+      c.cos.forEach(co=>{const cr=APP.copoMap[c.id][co.id]?.[po.id]||0;if(!cr)return;sp+=(coAtt[c.id][co.id]?.final||0)*cr;sc+=cr;});
+      if(!sc)return;ws+=(sp/sc)*c.credits;tc+=c.credits;
+    });
+    poAtt[po.id]=tc>0?+(ws/tc).toFixed(2):0;
+  });
+  renderResults(coAtt,poAtt,thP,l3,l2,dW,iW);
+}
+
+function ab(v){const lv=v>=2.5?3:v>=1.5?2:v>0?1:0;return`<span class="badge b${lv}">${v.toFixed(2)}</span>`;}
+function pc(v){return v>=2.5?'var(--success)':v>=1.5?'var(--warn)':v>0?'var(--danger)':'#9ca3af';}
+
+function renderResults(coAtt,poAtt,thP,l3,l2,dW,iW){
+  const el=document.getElementById('results-content');
+  const attPOs=APP.pos.filter(p=>poAtt[p.id]>=2).length;
+  const avgPO=APP.pos.length?(Object.values(poAtt).reduce((a,b)=>a+b,0)/APP.pos.length).toFixed(2):0;
+
+  let html=`<div class="al ali" style="margin-bottom:18px">Settings: Threshold ${thP}% | Level 3: ≥${l3}% pass | Level 2: ≥${l2}% | Direct : Indirect = ${dW} : ${iW}</div>
+  <div class="grid4">
+    <div class="mc"><div class="ml">Courses Analysed</div><div class="mv">${APP.courses.length}</div></div>
+    <div class="mc"><div class="ml">Total Students</div><div class="mv">${[...new Set(APP.courses.flatMap(c=>(APP.assessments[c.id]||[]).flatMap(a=>(a.students||[]).map(s=>s.name))))].length}</div></div>
+    <div class="mc"><div class="ml">POs Attained (≥ Level 2)</div><div class="mv" style="color:var(--success)">${attPOs} <span style="font-size:16px;color:var(--muted)">/ ${APP.pos.length}</span></div></div>
+    <div class="mc"><div class="ml">Avg PO Attainment Level</div><div class="mv">${avgPO}<span style="font-size:14px;color:var(--muted)"> / 3</span></div></div>
+  </div>`;
+
+  html+='<div style="font-size:14px;font-weight:700;color:var(--primary);margin:18px 0 12px">CO Attainment — Per Course</div>';
+  APP.courses.forEach(c=>{
+    const rows=c.cos.map(co=>{
+      const d=coAtt[c.id][co.id]||{direct:0,indirect:0,final:0};const lv=d.final>=2.5?3:d.final>=1.5?2:d.final>0?1:0;
+      return`<tr><td><strong>${esc(co.id)}</strong></td><td style="font-size:11.5px;color:var(--muted)">${esc(co.desc)}</td>
+        <td style="text-align:center">${ab(d.direct)}</td><td style="text-align:center"><span class="badge b${d.indirect}">${d.indirect}</span></td>
+        <td style="text-align:center">${ab(d.final)}</td>
+        <td style="text-align:center"><span class="badge ${lv>=2?'batt':'bna'}">${lv>=2?'Attained':'Not Attained'}</span></td></tr>`;
+    }).join('');
+    html+=`<div class="card" style="margin-bottom:12px"><div class="ct" style="margin-bottom:10px">${esc(c.code)} — ${esc(c.name)} <span class="tag" style="font-weight:400">${c.credits} Cr</span></div>
+      <div class="tw"><table><thead><tr><th>CO</th><th>Description</th><th style="text-align:center">Direct (${dW}%)</th><th style="text-align:center">Indirect (${iW}%)</th><th style="text-align:center">Final</th><th style="text-align:center">Status</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+  });
+
+  html+='<div style="font-size:14px;font-weight:700;color:var(--primary);margin:18px 0 12px">PO Attainment Summary</div><div class="card"><div class="tw"><table><thead><tr><th>PO</th><th>Description</th><th style="text-align:center">Attainment</th><th style="min-width:140px">Progress</th><th style="text-align:center">Status</th></tr></thead><tbody>';
+  APP.pos.forEach(po=>{
+    const v=poAtt[po.id]||0;const lv=v>=2.5?3:v>=1.5?2:v>0?1:0;
+    html+=`<tr><td><strong>${po.id}</strong></td><td style="font-size:11.5px;color:var(--muted)">${esc(po.desc)}</td><td style="text-align:center">${ab(v)}</td>
+      <td><div class="prog-bar" style="height:9px"><div class="prog-fill" style="width:${((v/3)*100).toFixed(0)}%;background:${pc(v)}"></div></div></td>
+      <td style="text-align:center"><span class="badge ${lv>=2?'batt':'bna'}">${lv>=2?'Attained':'Not Attained'}</span></td></tr>`;
+  });
+  html+='</tbody></table></div></div>';
+  const na=APP.pos.filter(p=>(poAtt[p.id]||0)<2);
+  html+=na.length
+    ?`<div class="card" style="border-left:4px solid var(--danger);margin-top:14px"><div class="ct" style="color:var(--danger);margin-bottom:8px">Gap Analysis — POs Requiring Corrective Action</div>${na.map(p=>`<div style="padding:6px 0;border-bottom:1px solid var(--border);font-size:12.5px"><strong>${p.id}</strong>: ${esc(p.desc)} ${ab(poAtt[p.id]||0)}</div>`).join('')}<div style="margin-top:10px;font-size:12.5px;color:var(--muted)">Recommended actions: Revise teaching methods, add remedial sessions, redesign assessments aligned to weak COs, update CO-PO mapping.</div></div>`
+    :'<div class="al als" style="margin-top:14px">All POs attained (Level ≥ 2). Excellent program performance!</div>';
+  html+=`<div style="margin-top:18px;display:flex;justify-content:flex-end;gap:8px"><button class="btn bp" onclick="window.print()">🖨 Print / Export NAAC Report</button></div>`;
+  el.innerHTML=html;
+}
+
+/* ══ INIT ══ */
+loadDefaultPOs();renderCourseList();
+</script>
+</body>
+</html>
